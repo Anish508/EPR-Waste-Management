@@ -1,0 +1,11 @@
+name,sku,packagingMaterial,plasticWeightGrams,unitsSoldAnnual
+"Apex Organic Liquid Soap 100ml",SKU-PROD-00401,HDPE,14.6,650000
+"Apex Organic Liquid Soap 200ml",SKU-PROD-00402,LDPE,16.7,800000
+"Apex Organic Liquid Soap 300ml",SKU-PROD-00403,PP,18.8,950000
+"Apex Organic Liquid Soap 400ml",SKU-PROD-00404,rPET,20.9,1100000
+"Apex Organic Liquid Soap 500ml",SKU-PROD-00405,rHDPE,23.0,1250000
+"Apex Organic Liquid Soap 600ml",SKU-PROD-00406,HDPE,25.1,1400000
+"Apex Organic Liquid Soap 700ml",SKU-PROD-00407,LDPE,27.2,1550000
+"Apex Organic Liquid Soap 800ml",SKU-PROD-00408,PP,29.3,1700000
+"Apex Organic Liquid Soap 900ml",SKU-PROD-00409,rPET,31.4,1850000
+"Apex Organic Liquid Soap 1000ml",SKU-PROD-00410,rHDPE,33.5,2000000

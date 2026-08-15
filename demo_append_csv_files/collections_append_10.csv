@@ -1,0 +1,11 @@
+requestNumber,materialCategory,weightKg,pickupAddress,targetDate,gpsLocation
+REQ-2026-00501,"HDPE Containers & Jugs",13350.0,"Apex Logistics Park, Sector 2, Mumbai, MH",2026-09-11,"19.761° N, 72.8778° E"
+REQ-2026-00502,"LDPE Films & Packaging",14200.0,"Apex Logistics Park, Sector 3, Mumbai, MH",2026-09-12,"19.762° N, 72.8779° E"
+REQ-2026-00503,"PP Caps, Closures & Trays",15050.0,"Apex Logistics Park, Sector 4, Mumbai, MH",2026-09-13,"19.763° N, 72.8780° E"
+REQ-2026-00504,"PET Bottles & Rigid Containers",15900.0,"Apex Logistics Park, Sector 5, Mumbai, MH",2026-09-14,"19.764° N, 72.8781° E"
+REQ-2026-00505,"HDPE Containers & Jugs",16750.0,"Apex Logistics Park, Sector 1, Mumbai, MH",2026-09-15,"19.765° N, 72.8782° E"
+REQ-2026-00506,"LDPE Films & Packaging",17600.0,"Apex Logistics Park, Sector 2, Mumbai, MH",2026-09-16,"19.766° N, 72.8783° E"
+REQ-2026-00507,"PP Caps, Closures & Trays",18450.0,"Apex Logistics Park, Sector 3, Mumbai, MH",2026-09-17,"19.767° N, 72.8784° E"
+REQ-2026-00508,"PET Bottles & Rigid Containers",19300.0,"Apex Logistics Park, Sector 4, Mumbai, MH",2026-09-18,"19.768° N, 72.8785° E"
+REQ-2026-00509,"HDPE Containers & Jugs",20150.0,"Apex Logistics Park, Sector 5, Mumbai, MH",2026-09-19,"19.769° N, 72.8786° E"
+REQ-2026-00510,"LDPE Films & Packaging",21000.0,"Apex Logistics Park, Sector 1, Mumbai, MH",2026-09-20,"19.770° N, 72.8787° E"

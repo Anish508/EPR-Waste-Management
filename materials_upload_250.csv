@@ -1,0 +1,9 @@
+name,code,category,emissionFactor,recyclingFactor,description
+"Polyethylene Terephthalate",PET,"Rigid Plastic",1.45,88.5,"Beverage bottles, food containers, synthetic fibers"
+"High-Density Polyethylene",HDPE,"Rigid Plastic",1.62,85,"Milk jugs, detergent bottles, shampoo containers"
+"Low-Density Polyethylene",LDPE,"Flexible Plastic",1.38,75,"Grocery bags, shrink wrap, squeeze bottles"
+"Polypropylene",PP,"Rigid & Flexible",1.55,82,"Yogurt cups, bottle caps, automotive parts, woven sacks"
+"Polyvinyl Chloride",PVC,"Rigid Plastic",1.8,60,"Pipes, window frames, medical tubing, cable insulation"
+"Polystyrene",PS,"Rigid & Foam",2.1,65,"Disposable cutlery, CD cases, styrofoam packaging"
+"Recycled PET (rPET)",rPET,"Recycled Resin",2.15,92,"Post-consumer recycled PET flakes & food-grade pellets"
+"Recycled HDPE (rHDPE)",rHDPE,"Recycled Resin",2.2,90,"Post-consumer recycled high-density polyethylene granules"

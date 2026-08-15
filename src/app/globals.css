@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-main: #f4fbf7;
+  --text-main: #064e3b;
+  --text-muted: #374151;
+  --panel-bg: #ffffff;
+  --panel-border: #a7f3d0;
+  --panel-header: #ecfdf5;
+  --accent-primary: #10b981;
+}
+
+/* GreenLoop – High-Contrast Circular Economy Dark Theme */
+.dark {
+  --bg-main: #070c14;         /* Deep Midnight Charcoal Emerald */
+  --text-main: #f8fafc;       /* Crisp High-Contrast White */
+  --text-muted: #94a3b8;      /* Clear Subtext Slate */
+  --panel-bg: #0d1522;       /* Enterprise Card Dark */
+  --panel-border: #1e293b;   /* Crisp High-Contrast Border */
+  --panel-header: #131e30;
+  --accent-primary: #10b981;  /* GreenLoop Emerald */
+}
+
+body {
+  color: var(--text-main);
+  background-color: var(--bg-main);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* GreenLoop Panel & Card Styling */
+.enterprise-panel, .glass-panel {
+  background-color: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+  border-radius: 0.85rem;
+  color: var(--text-main);
+}
+
+.enterprise-panel-hover {
+  transition: all 0.2s ease-in-out;
+}
+.enterprise-panel-hover:hover {
+  box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.15);
+  border-color: #10b981;
+}
+
+/* Recharts Custom Tooltip Visibility Fix */
+.recharts-default-tooltip {
+  background-color: #0f172a !important;
+  border-color: #10b981 !important;
+  border-radius: 10px !important;
+  color: #f8fafc !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px rgba(16, 185, 129, 0.2) !important;
+  padding: 8px 12px !important;
+}
+
+.recharts-tooltip-item {
+  color: #f8fafc !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.recharts-tooltip-label {
+  color: #a7f3d0 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  margin-bottom: 4px !important;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #a7f3d0;
+  border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #1e293b;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #10b981;
+}

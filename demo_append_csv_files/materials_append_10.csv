@@ -1,0 +1,11 @@
+name,code,category,emissionFactor,recyclingFactor,description
+"Recycled PET Flakes Grade-B",rPET-201,Recycled Resin,2.10,91.5,"Post-consumer rPET flakes for thermoformed sheets"
+"Recycled HDPE Pellets Grade-B",rHDPE-202,Recycled Resin,2.18,89.0,"Post-consumer rHDPE granules for blow molding"
+"Polylactic Acid Grade-Bio",PLA-203,Bioplastic,1.05,75.0,"Biodegradable plant-based PLA film resin"
+"Bio-Polypropylene Grade-Eco",Bio-PP-204,Bioplastic,1.25,80.0,"Bio-attributed polypropylene for lightweight packaging"
+"Polyhydroxyalkanoates Grade-Marine",PHA-205,Bioplastic,0.95,70.0,"Marine-degradable PHA bio-polymer resin"
+"Recycled LDPE Film Grade",rLDPE-206,Recycled Resin,1.40,78.0,"Post-industrial recycled LDPE for shrink films"
+"Recycled PP Woven Grade",rPP-207,Recycled Resin,1.50,83.0,"Recycled PP regrind for woven bags and containers"
+"Post-Consumer rPET Food Grade",PCR-PET-208,Recycled Resin,2.30,95.0,"EFSA approved food-contact rPET resin"
+"Post-Consumer rHDPE Container Grade",PCR-HDPE-209,Recycled Resin,2.25,92.0,"PCR-HDPE for personal care bottles"
+"Recycled Polystyrene Grade-R",rPS-210,Recycled Resin,2.00,68.0,"Recycled PS regrind for thermoformed trays"

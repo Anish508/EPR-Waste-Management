@@ -1,0 +1,144 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  type      String   // BrandOwner, CollectionAgency, Recycler, Regulatory
+  code      String   @unique
+  createdAt DateTime @default(now())
+  users     User[]
+  companies Company[]
+}
+
+model User {
+  id             String       @id @default(uuid())
+  name           String
+  email          String       @unique
+  role           String       // SUPER_ADMIN, COMPANY_ADMIN, COLLECTION_AGENCY, RECYCLER, COMPLIANCE_OFFICER
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  avatar         String?
+  createdAt      DateTime     @default(now())
+}
+
+model Company {
+  id                String         @id @default(uuid())
+  name              String
+  eprRegNumber      String         @unique
+  gstNumber         String
+  organizationId    String
+  organization      Organization   @relation(fields: [organizationId], references: [id])
+  annualTargetTons  Float          @default(100.0)
+  status            String         @default("ACTIVE")
+  businessUnits     BusinessUnit[]
+  products          Product[]
+  collectionRequests CollectionRequest[]
+  eprTargets        EprTarget[]
+  createdAt         DateTime       @default(now())
+}
+
+model BusinessUnit {
+  id          String   @id @default(uuid())
+  name        String
+  type        String   // Plant, Warehouse, Regional Office
+  location    String
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Material {
+  id              String   @id @default(uuid())
+  name            String
+  code            String   @unique // PET, HDPE, LDPE, PP, PVC, PS, OTHER
+  category        String   // Rigid Plastic, Flexible Plastic, Multi-layered
+  emissionFactor  Float    // kg CO2 avoided per kg recycled
+  recyclingFactor Float    // % typical yield
+  description     String?
+}
+
+model Product {
+  id                String   @id @default(uuid())
+  name              String
+  sku               String   @unique
+  companyId         String
+  company           Company  @relation(fields: [companyId], references: [id])
+  packagingMaterial String   // PET, HDPE, LDPE, PP, PVC, PS
+  plasticWeightGrams Float
+  unitsSoldAnnual   Int      @default(0)
+  createdAt         DateTime @default(now())
+}
+
+model CollectionRequest {
+  id              String          @id @default(uuid())
+  requestNumber   String          @unique
+  companyId       String
+  company         Company         @relation(fields: [companyId], references: [id])
+  agencyId        String?
+  materialCategory String
+  weightKg        Float
+  status          String          // PENDING, ACCEPTED, IN_TRANSIT, DELIVERED, VERIFIED
+  gpsLocation     String?
+  photos          String?         // JSON or comma separated URLs
+  documentUrl     String?
+  pickupAddress   String
+  targetDate      String
+  completedDate   String?
+  recyclingLogs   RecyclingLog[]
+  createdAt       DateTime        @default(now())
+}
+
+model RecyclingLog {
+  id                  String            @id @default(uuid())
+  collectionRequestId String
+  collectionRequest   CollectionRequest @relation(fields: [collectionRequestId], references: [id])
+  recyclerName        String
+  receivedWeightKg    Float
+  processedWeightKg   Float
+  recoveryRatePercent Float
+  certificateNumber   String?
+  certificateUrl      String?
+  status              String            // PROCESSING, COMPLETED, AUDITED
+  processedDate       DateTime          @default(now())
+}
+
+model EprTarget {
+  id                 String   @id @default(uuid())
+  companyId          String
+  company            Company  @relation(fields: [companyId], references: [id])
+  year               Int
+  targetMetricTons   Float
+  collectedTons      Float    @default(0)
+  recycledTons       Float    @default(0)
+  compliancePercent  Float    @default(0)
+  createdAt          DateTime @default(now())
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  action      String
+  performedBy String
+  role        String
+  details     String
+  timestamp   DateTime @default(now())
+}
+
+model DataGovernanceRecord {
+  id                 String   @id @default(uuid())
+  moduleName         String
+  totalRecords       Int
+  missingFieldsCount Int
+  duplicatesCount    Int
+  qualityScore       Float
+  fabricSyncStatus   String   // BRONZE_SYNCED, SILVER_READY, GOLD_AGGREGATED
+  lastSyncAt         DateTime @default(now())
+}
