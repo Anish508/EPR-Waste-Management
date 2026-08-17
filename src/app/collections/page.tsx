@@ -32,6 +32,21 @@ export default function CollectionsPage() {
     fetchCollections();
   }, []);
 
+  const handleAcceptRequest = async (id: string) => {
+    try {
+      const res = await fetch('/api/collections', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: 'IN_TRANSIT' }),
+      });
+      if (res.ok) {
+        fetchCollections();
+      }
+    } catch (e) {
+      console.error('Failed to accept collection request:', e);
+    }
+  };
+
   const handleCreateRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -129,6 +144,15 @@ export default function CollectionsPage() {
 
             {/* Actions */}
             <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              {(col.status === 'PENDING' || col.status === 'PENDING ACCEPTANCE') && (role === 'COLLECTION_AGENCY' || role === 'SUPER_ADMIN') && (
+                <button
+                  onClick={() => handleAcceptRequest(col.id)}
+                  className="w-full py-1.5 px-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer mb-2"
+                >
+                  <Truck className="w-3.5 h-3.5" /> Accept & Start Transit
+                </button>
+              )}
+
               <div className="flex items-center justify-between text-xs">
                 <button className="text-emerald-600 dark:text-emerald-400 hover:underline text-xs font-semibold flex items-center gap-1">
                   <FileText className="w-3.5 h-3.5" /> Pickup Manifest

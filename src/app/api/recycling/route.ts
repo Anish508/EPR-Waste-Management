@@ -63,3 +63,31 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: error.message || 'Failed to process recycling batch' }, { status: 500 });
   }
 }
+
+export async function PATCH(req: Request) {
+  try {
+    const { id, status } = await req.json();
+    if (!id) {
+      return NextResponse.json({ error: 'Recycling log ID is required' }, { status: 400 });
+    }
+
+    const updatedLog = await prisma.recyclingLog.update({
+      where: { id },
+      data: { status: status || 'AUDITED' },
+      include: { collectionRequest: true }
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        action: 'AUDIT_RECYCLING_CERT',
+        performedBy: 'aris.vance@cpcb.gov.in',
+        role: 'COMPLIANCE_OFFICER',
+        details: `Approved & Audited Certificate ${updatedLog.certificateNumber} (${updatedLog.processedWeightKg} kg processed)`,
+      }
+    });
+
+    return NextResponse.json(updatedLog);
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Failed to audit certificate' }, { status: 500 });
+  }
+}

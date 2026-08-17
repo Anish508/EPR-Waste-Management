@@ -53,3 +53,32 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: error.message || 'Failed to create collection request' }, { status: 500 });
   }
 }
+
+export async function PATCH(req: Request) {
+  try {
+    const { id, status } = await req.json();
+    if (!id || !status) {
+      return NextResponse.json({ error: 'Collection ID and status are required' }, { status: 400 });
+    }
+
+    const updatedCollection = await prisma.collectionRequest.update({
+      where: { id },
+      data: { status },
+      include: { company: true }
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        action: 'UPDATE_COLLECTION_STATUS',
+        performedBy: 'rajesh@ecologistics.com',
+        role: 'COLLECTION_AGENCY',
+        details: `Updated request ${updatedCollection.requestNumber} status to ${status}`,
+      }
+    });
+
+    return NextResponse.json(updatedCollection);
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Failed to update collection request' }, { status: 500 });
+  }
+}
+

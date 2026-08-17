@@ -8,7 +8,10 @@ export async function GET() {
     const products = await prisma.product.findMany();
     const collections = await prisma.collectionRequest.findMany();
     const recyclingLogs = await prisma.recyclingLog.findMany();
-    const eprTarget = await prisma.eprTarget.findFirst();
+    const eprTargets2026 = await prisma.eprTarget.findMany({ where: { year: 2026 } });
+    const targetTons = eprTargets2026.length > 0 
+      ? parseFloat(eprTargets2026.reduce((sum, t) => sum + t.targetMetricTons, 0).toFixed(2))
+      : 34550.0;
 
     const totalIntroducedKg = products.reduce((sum, p) => sum + (p.plasticWeightGrams * p.unitsSoldAnnual) / 1000, 0);
     const totalIntroducedTons = totalIntroducedKg / 1000;
@@ -29,7 +32,6 @@ export async function GET() {
     const circularityRate = totalIntroducedTons > 0 ? (wasteRecycledTons / totalIntroducedTons) * 100 : 61.1;
 
     // Dynamic Calculated ESG Score (0-100 scale)
-    const targetTons = eprTarget?.targetMetricTons || 1250;
     const compliancePct = Math.min(100, (wasteRecycledTons / targetTons) * 100);
     const esgScore = parseFloat(((compliancePct * 0.5) + (processEfficiency * 0.3) + (diversionRate * 0.2)).toFixed(1));
 

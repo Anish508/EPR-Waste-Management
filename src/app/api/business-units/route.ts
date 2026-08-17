@@ -17,15 +17,19 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, type, location } = body;
+    const { name, type, location, companyId } = body;
 
     if (!name || !type || !location) {
       return NextResponse.json({ error: 'Name, type, and location are required' }, { status: 400 });
     }
 
-    let company = await prisma.company.findFirst();
-    if (!company) {
-      return NextResponse.json({ error: 'No company available in MySQL database' }, { status: 400 });
+    let targetCompanyId = companyId;
+    if (!targetCompanyId) {
+      const company = await prisma.company.findFirst();
+      if (!company) {
+        return NextResponse.json({ error: 'No company available in MySQL database' }, { status: 400 });
+      }
+      targetCompanyId = company.id;
     }
 
     const businessUnit = await prisma.businessUnit.create({
@@ -33,7 +37,7 @@ export async function POST(req: Request) {
         name,
         type,
         location,
-        companyId: company.id,
+        companyId: targetCompanyId,
       }
     });
 

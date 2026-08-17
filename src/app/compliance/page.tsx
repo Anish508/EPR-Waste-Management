@@ -23,7 +23,7 @@ export default function CompliancePage() {
   const collectedTons = data?.wasteCollectedTons || 980.5;
   const recycledTons = data?.wasteRecycledTons || 865.2;
   const compliancePercent = data?.compliancePercent || 69.21;
-  const pendingTons = data?.pendingComplianceTons || 384.8;
+  const pendingTons = Math.max(0, data?.pendingComplianceTons ?? 384.8);
   const recoveryRate = data?.recoveryRatePercent || 88.24;
 
   const handleExportSummary = () => {

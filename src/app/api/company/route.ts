@@ -5,7 +5,20 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   try {
+    const list = req.nextUrl?.searchParams?.get('list');
     const companyId = req.nextUrl?.searchParams?.get('companyId');
+
+    if (list === 'true') {
+      const companies = await prisma.company.findMany({
+        include: {
+          businessUnits: true,
+          eprTargets: true,
+          organization: true,
+        },
+        orderBy: { name: 'asc' }
+      });
+      return NextResponse.json(companies);
+    }
 
     if (companyId) {
       const company = await prisma.company.findUnique({

@@ -7,6 +7,8 @@ import { Recycle, FileCheck, ShieldCheck, CheckCircle2, AlertCircle } from 'luci
 export default function RecyclingPage() {
   const { role } = useRole();
   const [logs, setLogs] = useState<any[]>([]);
+  const [collections, setCollections] = useState<any[]>([]);
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -30,9 +32,37 @@ export default function RecyclingPage() {
     }
   };
 
+  const fetchCollections = async () => {
+    try {
+      const res = await fetch('/api/collections');
+      if (res.ok) {
+        const data = await res.json();
+        setCollections(data);
+        if (data.length > 0) {
+          const transitReq = data.find((c: any) => c.status === 'IN_TRANSIT') || data[0];
+          setSelectedCollectionId(transitReq.id);
+          setReceivedKg(transitReq.weightKg || 18200);
+          setProcessedKg(Math.round((transitReq.weightKg || 18200) * 0.9));
+        }
+      }
+    } catch (e) {
+      console.error('Failed to fetch collections:', e);
+    }
+  };
+
   useEffect(() => {
     fetchRecyclingLogs();
+    fetchCollections();
   }, []);
+
+  const handleSelectCollection = (id: string) => {
+    setSelectedCollectionId(id);
+    const selected = collections.find((c) => c.id === id);
+    if (selected) {
+      setReceivedKg(selected.weightKg);
+      setProcessedKg(Math.round(selected.weightKg * 0.9));
+    }
+  };
 
   const handleProcessBatch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,6 +71,7 @@ export default function RecyclingPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          collectionRequestId: selectedCollectionId,
           recyclerName,
           receivedWeightKg: receivedKg,
           processedWeightKg: processedKg,
@@ -49,10 +80,26 @@ export default function RecyclingPage() {
 
       if (res.ok) {
         fetchRecyclingLogs();
+        fetchCollections();
         setModalOpen(false);
       }
     } catch (e) {
       console.error('Failed to process recycling batch:', e);
+    }
+  };
+
+  const handleAuditCertificate = async (id: string) => {
+    try {
+      const res = await fetch('/api/recycling', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: 'AUDITED' }),
+      });
+      if (res.ok) {
+        fetchRecyclingLogs();
+      }
+    } catch (e) {
+      console.error('Failed to audit certificate:', e);
     }
   };
 
@@ -86,42 +133,41 @@ export default function RecyclingPage() {
         )}
       </div>
 
-      {/* Recycler Stats Banner */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="enterprise-panel p-5 rounded-2xl">
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Total Waste Received</span>
-          <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mt-1">{totalReceivedMt} <span className="text-sm font-normal text-slate-500 dark:text-slate-400">MT</span></h3>
+      {/* Metrics Banner */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="enterprise-panel p-4 rounded-2xl">
+          <span className="text-[11px] text-slate-500 uppercase font-bold">Total Inbound Material Received</span>
+          <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 mt-1">{totalReceivedMt} MT</p>
         </div>
-
-        <div className="enterprise-panel p-5 rounded-2xl">
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Net Polymer Recovered</span>
-          <h3 className="text-2xl font-bold text-cyan-600 dark:text-cyan-400 mt-1">{totalProcessedMt} <span className="text-sm font-normal text-slate-500 dark:text-slate-400">MT</span></h3>
+        <div className="enterprise-panel p-4 rounded-2xl">
+          <span className="text-[11px] text-slate-500 uppercase font-bold">Processed & Recycled Material</span>
+          <p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400 mt-1">{totalProcessedMt} MT</p>
         </div>
-
-        <div className="enterprise-panel p-5 rounded-2xl">
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Average Recovery Yield</span>
-          <h3 className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{avgYield}%</h3>
+        <div className="enterprise-panel p-4 rounded-2xl">
+          <span className="text-[11px] text-slate-500 uppercase font-bold">Average Recovery Yield</span>
+          <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{avgYield}%</p>
         </div>
       </div>
 
-      {/* Processing Logs Table */}
-      <div className="enterprise-panel p-5 rounded-2xl space-y-4">
-        <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm">Issued Recycling Certificates & Batch History</h3>
-
+      {/* Logs Table */}
+      <div className="enterprise-panel rounded-2xl overflow-hidden">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-slate-100">
+          Recycling Processing Certificates Register
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-800">
+            <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-500 font-bold border-b border-slate-200 dark:border-slate-800">
               <tr>
-                <th className="py-3 px-4">Certificate No.</th>
-                <th className="py-3 px-4">Collection Ref</th>
+                <th className="py-3 px-4">Certificate #</th>
+                <th className="py-3 px-4">Collection Req #</th>
                 <th className="py-3 px-4">Recycler Facility</th>
                 <th className="py-3 px-4">Received Weight</th>
-                <th className="py-3 px-4">Processed Yield</th>
-                <th className="py-3 px-4">Recovery %</th>
-                <th className="py-3 px-4">Audit Status</th>
+                <th className="py-3 px-4">Processed Weight</th>
+                <th className="py-3 px-4">Yield %</th>
+                <th className="py-3 px-4">Status / Audit</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60">
               {logs.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors">
                   <td className="py-3.5 px-4 font-mono font-bold text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
@@ -133,9 +179,18 @@ export default function RecyclingPage() {
                   <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-slate-100">{(log.processedWeightKg / 1000).toFixed(2)} MT</td>
                   <td className="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-bold">{log.recoveryRatePercent}%</td>
                   <td className="py-3.5 px-4">
-                    <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded text-[10px] font-bold">
-                      CPCB AUDITED
-                    </span>
+                    {log.status === 'AUDITED' ? (
+                      <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded text-[10px] font-bold">
+                        CPCB AUDITED
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => handleAuditCertificate(log.id)}
+                        className="bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 px-2 py-1 rounded text-[10px] font-bold transition-colors cursor-pointer"
+                      >
+                        Approve & Audit
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -151,6 +206,21 @@ export default function RecyclingPage() {
             <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Process Waste & Issue Certificate</h3>
 
             <form onSubmit={handleProcessBatch} className="space-y-3 text-xs">
+              <div>
+                <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">Select Collection Request Batch</label>
+                <select
+                  value={selectedCollectionId}
+                  onChange={(e) => handleSelectCollection(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-100 font-mono text-xs font-semibold"
+                >
+                  {collections.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.requestNumber} - {c.materialCategory} ({(c.weightKg / 1000).toFixed(2)} MT) [{c.status}]
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1 font-semibold">Recycler Facility Name</label>
                 <input
